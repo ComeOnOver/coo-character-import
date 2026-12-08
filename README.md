@@ -23,6 +23,14 @@ languages, spells, equipment and coins are set. Anything the compendiums don't h
 differently) is listed at the end and never added as an empty item. Please open an issue for any name that should
 have matched.
 
+## For other modules
+
+```js
+const api = game.modules.get("coo-character-import")?.api;
+api?.importInto(actor);          // opens the import dialog for this character, as the sheet button does
+await api?.importBuild(actor, build); // imports a coo-foundry-build object without asking
+```
+
 ## Privacy
 
 A character file or share code holds the character only: its name and the choices made. No account, email or player
