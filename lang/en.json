@@ -1,0 +1,50 @@
+{
+  "COOIMPORT": {
+    "Button": { "Import": "ComeOnOver", "Update": "Update from ComeOnOver" },
+    "Settings": {
+      "Server": {
+        "Name": "ComeOnOver server",
+        "Hint": "Where share codes are looked up. Leave as it is unless you run your own ComeOnOver server."
+      }
+    },
+    "Dialog": {
+      "Title": "Import from ComeOnOver",
+      "Intro": "Paste your character's share code or link from the ComeOnOver Character Viewer, paste its file's text, or pick the file.",
+      "Code": "Share code, link or file text",
+      "CodePlaceholder": "e.g. aB3dE5fG7h",
+      "File": "Or a downloaded file",
+      "Replace": "Importing replaces what an earlier import from ComeOnOver made on this sheet. Items you added yourself are kept.",
+      "Import": "Import",
+      "Cancel": "Cancel",
+      "Confirm": "Build <strong>{name}</strong> on <strong>{actor}</strong>? The system may ask you a few choices along the way."
+    },
+    "Progress": {
+      "Start": "Importing {name} from ComeOnOver...",
+      "clear": "Clearing the last import",
+      "details": "Level, attributes, skills and languages",
+      "abc": "Ancestry, heritage, background and class",
+      "feats": "Feats",
+      "lores": "Lores",
+      "spells": "Spells",
+      "equipment": "Equipment and coins",
+      "done": "Done"
+    },
+    "Error": {
+      "Empty": "Paste a share code, a link or a file's text, or pick a file.",
+      "BadCode": "That doesn't look like a ComeOnOver share code or link.",
+      "Fetch": "Couldn't fetch that character from ComeOnOver. Check the code, or download the file from the Viewer and pick it here.",
+      "notJson": "That text isn't a ComeOnOver character file.",
+      "notBuild": "That isn't a ComeOnOver character. (A Pathbuilder file needs a Pathbuilder importer.)",
+      "tooNew": "That character was saved by a newer ComeOnOver. Update this module and try again.",
+      "Failed": "The import stopped part way. The console (F12) has the details."
+    },
+    "Report": {
+      "Title": "ComeOnOver import",
+      "Done": "{name} is on the sheet.",
+      "Unmatched": "These weren't found in this world's compendiums, so they weren't added. Add them by hand if your world has them under another name:",
+      "OtherSystem": "This character was made for {system}, not this world's system; some things may not match.",
+      "ManualAttributes": "Your attribute modifiers were entered by hand (manual attribute entry), because the boosts that make them couldn't be worked out.",
+      "Ok": "OK"
+    }
+  }
+}
