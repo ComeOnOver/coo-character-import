@@ -20,8 +20,8 @@ name: Auto-merge
 # auto-merge (with no required checks, GitHub would merge before CI even started).
 #
 # A merge made with the bot token does not fire `push` workflows (GitHub blocks that to stop
-# loops). Here that only skips Test's re-run on main; releases start from a pushed v* tag, so
-# nothing is dispatched after a merge (AFTER_MERGE_DISPATCH is empty).
+# loops). So after a bot merge it dispatches release.yml, which releases module.json's version if
+# that version has no release yet and otherwise does nothing (8 Dec 2026).
 
 on:
   schedule:
@@ -58,7 +58,7 @@ jobs:
           REPO: ${{ github.repository }}
           MERGE_METHOD: merge
           SINCE: '2026-12-08T09:00:00Z'
-          AFTER_MERGE_DISPATCH: ''
+          AFTER_MERGE_DISPATCH: 'release.yml'
         run: |
           set -euo pipefail
           base=$(gh api "repos/$REPO" --jq .default_branch)

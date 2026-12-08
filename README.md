@@ -64,9 +64,10 @@ The format is `coo-foundry-build`, written by ComeOnOver (`src/types.ts` mirrors
 workflow type-checks, tests, builds, zips `dist/` with the rest, and attaches the zip and `module.json` to the GitHub
 release, which the manifest URL always points at.
 
-To release: set `version` and the `download` URL's tag in `module.json`, move the CHANGELOG's "unreleased" heading to
-that version, merge, then push the tag (`git tag v0.2.0 && git push origin v0.2.0`). `bun run check` with
-`RELEASE_TAG` set refuses a tag that doesn't match the manifest.
+To release: set `version` and the `download` URL's tag in `module.json`, and move the CHANGELOG's "unreleased" heading
+to that version, then merge. The Release workflow releases any `module.json` version that has no release yet (tag and
+all), on the push to main or when auto-merge dispatches it; `bun run check` with `RELEASE_TAG` set refuses a manifest
+whose download URL names another tag.
 
 ## Licence
 
