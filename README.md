@@ -12,7 +12,14 @@ anywhere.
 4. Paste the code (or pick the file) and import.
 
 After a level-up, the same code brings the new version across: the button then reads **Update from ComeOnOver**.
-An update replaces only what the last import made; anything you added to the sheet yourself stays.
+An update replaces only what the last import made; anything you added to the sheet yourself stays, and so does play
+state such as current HP and conditions. **Last import report** in the dialog shows what the last import couldn't find.
+
+No sheet yet? **Create from ComeOnOver** at the top of the Actors sidebar makes a new character and imports into it
+(it needs Foundry's "create actors" permission).
+
+**For GMs:** the setting **Players may import from ComeOnOver** (on by default) lets players import into characters
+they own. Turn it off and only the GM can import or create.
 
 ## What it does
 
@@ -56,6 +63,10 @@ and the pf2e system publishes no types.)
 The format is `coo-foundry-build`, written by ComeOnOver (`src/types.ts` mirrors it). A release is a `v*` tag: the
 workflow type-checks, tests, builds, zips `dist/` with the rest, and attaches the zip and `module.json` to the GitHub
 release, which the manifest URL always points at.
+
+To release: set `version` and the `download` URL's tag in `module.json`, move the CHANGELOG's "unreleased" heading to
+that version, merge, then push the tag (`git tag v0.2.0 && git push origin v0.2.0`). `bun run check` with
+`RELEASE_TAG` set refuses a tag that doesn't match the manifest.
 
 ## Licence
 

@@ -5,17 +5,15 @@ import {
   applyAncestry, applyBackground, applyClass, applyFeat, buildAttributes, entrySource, manualModifiers, skillUpdates,
   spellEntries,
 } from "./plan";
+import { storedReport, type ImportReport } from "./policy";
 import type { BuildItemRef, CooFoundryBuild, ItemSource } from "./types";
+
+export type { ImportReport } from "./policy";
 
 export const MODULE_ID = "coo-character-import";
 
 export type ImportStep = "clear" | "details" | "abc" | "feats" | "lores" | "spells" | "equipment" | "done";
 export const IMPORT_STEPS: readonly ImportStep[] = ["clear", "details", "abc", "feats", "lores", "spells", "equipment", "done"];
-
-export interface ImportReport {
-  unmatched: { kind: MatchKind; name: string }[];
-  notes: string[];
-}
 
 /** The world's Item compendiums as one index: the game system's packs first, so its documents win a tie. */
 export async function loadIndex(systemId: string = game.system.id): Promise<CompendiumIndex> {
@@ -127,6 +125,7 @@ export async function importBuild(
   if (Object.keys(coins).length && actor.inventory?.addCoins) await actor.inventory.addCoins(coins);
 
   if (!build.attributes.solved) report.notes.push(game.i18n.localize("COOIMPORT.Report.ManualAttributes"));
+  await actor.update({ [`flags.${MODULE_ID}.lastReport`]: storedReport(build.character.name, report) });
   progress("done");
   return report;
 }

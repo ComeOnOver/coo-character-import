@@ -20,6 +20,7 @@ declare global {
     name: string;
     type: string;
     isOwner: boolean;
+    sheet?: { render(force?: boolean): unknown } | null;
     items: { filter(fn: (item: FoundryItem) => boolean): FoundryItem[] };
     system: { skills?: Record<string, unknown> };
     /** pf2e/sf2e: the character's inventory, with its coin helper. */
@@ -45,8 +46,13 @@ declare global {
     update?(data: { pct?: number; message?: string }): void;
   }
 
+  const Actor: {
+    create(data: { name: string; type: string }): Promise<FoundryActor | undefined>;
+  };
+
   const game: {
     system: { id: string };
+    user: { id: string; isGM: boolean; can(permission: "ACTOR_CREATE"): boolean };
     packs: { filter(fn: (pack: CompendiumPack) => boolean): CompendiumPack[] };
     items: { fromCompendium(doc: unknown, options?: { keepId?: boolean }): ItemSource };
     i18n: { localize(key: string): string; format(key: string, data: Record<string, unknown>): string };
