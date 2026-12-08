@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (8 December 2026)
 
 - First version: an "Import from ComeOnOver" button on pf2e and sf2e character sheets. Paste a share code, a link or a
   character file's text, or pick the file. Ancestry, heritage, background, class, feats in their slots, lores, spells,
