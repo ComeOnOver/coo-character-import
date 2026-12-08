@@ -1,0 +1,101 @@
+name: Auto-merge
+
+# Merges a pull request once every check on it has passed, so nobody has to press merge.
+#
+# Why: Lewis, 8 Dec 2026: "Why are you asking me if you can merge a PR when auto merge PRs should
+# be on?" Every PR here waited for a Claude to press merge, and a Claude may only do that on
+# Lewis's typed OK in its own thread. He then approved merge-when-checks-pass for every repo.
+# ComeOnOverUno's merge queue bot does the same for the Forgejo repos; Tongs Browser has this file.
+#
+# Which pull requests merge, the lowest number first and one per run:
+#   - open, into the default branch, not a draft (and no "WIP:" title), no conflicts;
+#   - no `do-not-merge` and no `needs-ruling` label (those are the human-only escape hatches);
+#   - opened after SINCE, or labelled `merge-queue` (older PRs keep their state: some were held);
+#   - every check run and status on the head finished green (success, skipped or neutral), and
+#     there is at least one (a PR from github-actions[bot] may have none: the bot token's PRs
+#     start no workflows).
+# The merge is pinned to the head that was checked (`sha`), so a push in between is refused.
+#
+# Branch protection cannot be set from here, so this workflow is the gate, not GitHub's own
+# auto-merge (with no required checks, GitHub would merge before CI even started).
+#
+# A merge made with the bot token does not fire `push` workflows (GitHub blocks that to stop
+# loops). Here that only skips Test's re-run on main; releases start from a pushed v* tag, so
+# nothing is dispatched after a merge (AFTER_MERGE_DISPATCH is empty).
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, labeled, unlabeled, synchronize]
+  workflow_dispatch:
+
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: read
+  statuses: read
+
+jobs:
+  sweep:
+    name: auto-merge sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # No checkout: this job never runs the PR's code, which is what makes pull_request_target safe.
+      - name: Merge the first ready pull request
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN || secrets.RELEASE_TOKEN || github.token }}
+          TOKEN_KIND: ${{ (secrets.AUTO_MERGE_TOKEN || secrets.RELEASE_TOKEN) && 'personal' || 'bot' }}
+          REPO: ${{ github.repository }}
+          MERGE_METHOD: merge
+          SINCE: '2026-12-08T09:00:00Z'
+          AFTER_MERGE_DISPATCH: ''
+        run: |
+          set -euo pipefail
+          base=$(gh api "repos/$REPO" --jq .default_branch)
+          merged=''
+          for n in $(gh api "repos/$REPO/pulls?state=open&base=$base&per_page=100" --jq 'sort_by(.number) | .[].number'); do
+            pr=$(gh api "repos/$REPO/pulls/$n")
+            title=$(jq -r .title <<<"$pr"); author=$(jq -r .user.login <<<"$pr"); sha=$(jq -r .head.sha <<<"$pr")
+            labels=",$(jq -r '[.labels[].name | ascii_downcase] | join(",")' <<<"$pr"),"
+            why=''
+            if [ "$(jq -r .draft <<<"$pr")" = true ] || [[ "$title" =~ ^[[:space:]]*(WIP:|\[WIP\]) ]]; then why='a draft'; fi
+            for hold in do-not-merge needs-ruling; do
+              if [ -z "$why" ] && [[ "$labels" == *",$hold,"* ]]; then why="held ($hold)"; fi
+            done
+            if [ -z "$why" ] && [[ "$labels" != *",merge-queue,"* ]] && [[ "$(jq -r .created_at <<<"$pr")" < "$SINCE" ]]; then
+              why='opened before the cutover and not labelled merge-queue'
+            fi
+            if [ -z "$why" ] && [ "$(jq -r .mergeable <<<"$pr")" != true ]; then why="not mergeable yet ($(jq -r .mergeable_state <<<"$pr"))"; fi
+            if [ -z "$why" ]; then
+              runs=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "auto-merge sweep") | {name, status, conclusion}]')
+              statuses=$(gh api "repos/$REPO/commits/$sha/status" --jq '[.statuses[] | {name: .context, state}]')
+              count=$(( $(jq length <<<"$runs") + $(jq length <<<"$statuses") ))
+              notdone=$(jq -r '[.[] | select(.status != "completed")][0].name // empty' <<<"$runs")
+              red=$(jq -r '[.[] | select(.status == "completed" and ((.conclusion // "") | IN("success", "skipped", "neutral") | not))][0].name // empty' <<<"$runs")
+              sred=$(jq -r '[.[] | select(.state != "success")][0] | if . == null then empty else "\(.name) is \(.state)" end' <<<"$statuses")
+              if [ -n "$red" ]; then why="red: $red"
+              elif [ -n "$notdone" ]; then why="waiting: $notdone"
+              elif [ -n "$sred" ]; then why="waiting or red: $sred"
+              elif [ "$count" -eq 0 ] && [ "$author" != 'github-actions[bot]' ]; then why='waiting: no checks reported yet'
+              fi
+            fi
+            if [ -n "$why" ]; then echo "#$n: $why"; continue; fi
+            if gh api -X PUT "repos/$REPO/pulls/$n/merge" -f sha="$sha" -f merge_method="$MERGE_METHOD" >/dev/null; then
+              echo "#$n: merged ($sha)"; merged=$n; break
+            fi
+            echo "#$n: GitHub refused the merge; next run tries again"
+          done
+          if [ -n "$merged" ] && [ -n "$AFTER_MERGE_DISPATCH" ] && [ "$TOKEN_KIND" = bot ]; then
+            gh api -X POST "repos/$REPO/actions/workflows/$AFTER_MERGE_DISPATCH/dispatches" -f ref="$base"
+            echo "dispatched $AFTER_MERGE_DISPATCH on $base (a bot-token merge fires no push workflows)"
+          fi
