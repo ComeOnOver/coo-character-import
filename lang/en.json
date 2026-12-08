@@ -30,6 +30,7 @@
       "done": "Done"
     },
     "Error": {
+      "NotOwner": "Only an owner of a player character can import into it.",
       "Empty": "Paste a share code, a link or a file's text, or pick a file.",
       "BadCode": "That doesn't look like a ComeOnOver share code or link.",
       "Fetch": "Couldn't fetch that character from ComeOnOver. Check the code, or download the file from the Viewer and pick it here.",

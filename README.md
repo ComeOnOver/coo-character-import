@@ -23,6 +23,14 @@ languages, spells, equipment and coins are set. Anything the compendiums don't h
 differently) is listed at the end and never added as an empty item. Please open an issue for any name that should
 have matched.
 
+## For other modules
+
+```js
+const api = game.modules.get("coo-character-import")?.api;
+api?.importInto(actor);          // opens the import dialog for this character, as the sheet button does
+await api?.importBuild(actor, build); // imports a coo-foundry-build object without asking
+```
+
 ## Privacy
 
 A character file or share code holds the character only: its name and the choices made. No account, email or player
@@ -30,13 +38,24 @@ name. The module talks only to the ComeOnOver server named in its settings, and 
 
 ## Development
 
+Strict TypeScript in `src/`, built and tested with [Bun](https://bun.sh).
+
 ```bash
-npm test          # the pure parts (format, matching, boosts, slots) against ComeOnOver's golden build
-npm run check     # module.json sanity
+bun install
+bun run typecheck   # tsc --noEmit, strict: Bun runs TypeScript but does not check it
+bun test            # the pure parts (format, matching, boosts, slots) against ComeOnOver's golden build
+bun run build       # src/main.ts -> dist/main.js, the file module.json loads
+bun run check       # module.json sanity (after a build)
+bun run verify      # all four, as CI runs them
 ```
 
-The format is `coo-foundry-build`, written by ComeOnOver. A release is a `v*` tag: the workflow builds the zip and
-attaches it and `module.json` to the GitHub release, which the manifest URL always points at.
+`src/foundry.d.ts` declares only the parts of Foundry and the pf2e/sf2e character this module uses, so any new call
+into Foundry fails the type check until it is declared there on purpose. (The League's v14 types are still a beta,
+and the pf2e system publishes no types.)
+
+The format is `coo-foundry-build`, written by ComeOnOver (`src/types.ts` mirrors it). A release is a `v*` tag: the
+workflow type-checks, tests, builds, zips `dist/` with the rest, and attaches the zip and `module.json` to the GitHub
+release, which the manifest URL always points at.
 
 ## Licence
 

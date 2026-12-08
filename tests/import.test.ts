@@ -1,22 +1,31 @@
-// The pure parts of the import, run against ComeOnOver's golden build and trimmed pf2e compendium documents
+// The pure parts of the import (bun test), run against ComeOnOver's golden build and trimmed pf2e compendium documents
 // (names, ids and boost slots only, from the pf2e system's v14-dev packs).
-import { test } from "node:test";
+import { test } from "bun:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readBuild, shareCodeOf } from "../scripts/format.mjs";
-import { CompendiumIndex, slugify, TYPES } from "../scripts/matcher.mjs";
+import type { AttributeSlots, CooFoundryBuild, IndexEntry, ItemSource } from "../src/types";
+import { readBuild, shareCodeOf } from "../src/format";
+import { CompendiumIndex, slugify, TYPES } from "../src/matcher";
 import {
   applyAncestry, applyBackground, applyClass, applyFeat, buildAttributes, fillSlots, levelBucket, manualModifiers,
   skillUpdates, spellEntries,
-} from "../scripts/plan.mjs";
+} from "../src/plan";
 
 const golden = readFileSync(new URL("./fixtures/dwarf-fighter.json", import.meta.url), "utf8");
-const docs = JSON.parse(readFileSync(new URL("./fixtures/pf2e-docs.json", import.meta.url), "utf8"));
-const doc = (type) => structuredClone(docs.find((d) => d.type === type));
+const docs: (ItemSource & IndexEntry & { pack: string })[] = JSON.parse(readFileSync(new URL("./fixtures/pf2e-docs.json", import.meta.url), "utf8"));
+const doc = (type: string): ItemSource => {
+  const found = docs.find((d) => d.type === type);
+  if (!found) throw new Error(`no ${type} fixture`);
+  return structuredClone(found);
+};
+const read = (input: unknown): CooFoundryBuild => {
+  const { build, error } = readBuild(input);
+  if (!build) throw new Error(`not a build: ${error}`);
+  return build;
+};
 
 test("reads ComeOnOver's golden build", () => {
-  const { build, error } = readBuild(golden);
-  assert.equal(error, undefined);
+  const build = read(golden);
   assert.equal(build.character.name, "Brunhild");
   assert.equal(build.system, "pf2e");
 });
@@ -43,7 +52,7 @@ test("slugs match the pf2e system's", () => {
 test("finds each part by slug, name or UUID, within the right item types", () => {
   const index = new CompendiumIndex();
   for (const d of docs) index.add([d], d.pack);
-  const { build } = readBuild(golden);
+  const build = read(golden);
   assert.equal(index.resolve(build.ancestry, TYPES.ancestry)?.name, "Dwarf");
   assert.equal(index.resolve(build.heritage, TYPES.heritage)?.name, "Rock Dwarf");
   assert.equal(index.resolve(build.background, TYPES.background)?.name, "Farmhand");
@@ -54,28 +63,28 @@ test("finds each part by slug, name or UUID, within the right item types", () =>
 });
 
 test("ancestry, background and class boosts land in the compendium documents' slots", () => {
-  const { build } = readBuild(golden);
-  const dwarf = applyAncestry(doc("ancestry"), build.ancestry);
-  assert.deepEqual(Object.values(dwarf.system.boosts).map((s) => s.selected), ["con", "wis", "str"]);
-  assert.equal(dwarf.system.flaws[0].selected, "cha");
-  const farmhand = applyBackground(doc("background"), build.background);
-  assert.deepEqual(Object.values(farmhand.system.boosts).map((s) => s.selected), ["con", "str"]);
-  assert.equal(applyClass(doc("class"), build.class).system.keyAbility.selected, "str");
+  const build = read(golden);
+  const dwarf = applyAncestry(doc("ancestry"), build.ancestry!);
+  assert.deepEqual(Object.values(dwarf.system.boosts ?? {}).map((s) => s.selected), ["con", "wis", "str"]);
+  assert.equal(dwarf.system.flaws?.[0]?.selected, "cha");
+  const farmhand = applyBackground(doc("background"), build.background!);
+  assert.deepEqual(Object.values(farmhand.system.boosts ?? {}).map((s) => s.selected), ["con", "str"]);
+  assert.equal(applyClass(doc("class"), build.class!).system.keyAbility?.selected, "str");
 });
 
 test("a free slot never takes an attribute another slot of the same item has", () => {
-  const slots = { 0: { value: ["con"] }, 1: { value: ["str", "con", "dex"] } };
+  const slots: AttributeSlots = { 0: { value: ["con"] }, 1: { value: ["str", "con", "dex"] } };
   assert.deepEqual(fillSlots(slots, ["con", "con", "dex"]), ["con"]);
-  assert.equal(slots[1].selected, "dex");
+  assert.equal(slots[1]?.selected, "dex");
 });
 
 test("alternate ancestry boosts replace the slots", () => {
-  const d = applyAncestry(doc("ancestry"), { boosts: ["str", "dex"], alternateBoosts: true, flaws: [] });
+  const d = applyAncestry(doc("ancestry"), { name: "Dwarf", boosts: ["str", "dex"], alternateBoosts: true, flaws: [] });
   assert.deepEqual(d.system.alternateAncestryBoosts, ["str", "dex"]);
 });
 
 test("level boosts go in the system's boost levels; unsolved builds enter the modifiers by hand", () => {
-  const { build } = readBuild(golden);
+  const build = read(golden);
   build.attributes.levelBoosts = { 5: ["str", "dex", "con", "wis"], 3: ["int"] };
   const attrs = buildAttributes(build);
   assert.equal(attrs.manual, false);
@@ -88,17 +97,17 @@ test("level boosts go in the system's boost levels; unsolved builds enter the mo
 });
 
 test("skills, feat slots and spellcasting entries", () => {
-  const { build } = readBuild(golden);
+  const build = read(golden);
   assert.deepEqual(skillUpdates(build, ["athletics"]), { "system.skills.athletics.rank": 1 });
   const feat = applyFeat({ system: { level: { value: 2 } } }, { level: 2, location: "archetype-2" });
   assert.deepEqual(feat.system, { level: { value: 2, taken: 2 }, location: "archetype-2" });
-  build.class.slug = "sorcerer";
+  build.class!.slug = "sorcerer";
   build.spells = [
-    { name: "Shield", slug: "shield", rank: 0, tradition: "arcane" },
-    { name: "Force Barrage", slug: "force-barrage", rank: 1, tradition: "arcane" },
+    { name: "Shield", slug: "shield", rank: 0, tradition: "arcane", focus: false },
+    { name: "Force Barrage", slug: "force-barrage", rank: 1, tradition: "arcane", focus: false },
   ];
   const entries = spellEntries(build);
   assert.equal(entries.length, 1);
-  assert.equal(entries[0].kind, "spontaneous");
-  assert.equal(entries[0].spells.length, 2);
+  assert.equal(entries[0]?.kind, "spontaneous");
+  assert.equal(entries[0]?.spells.length, 2);
 });
