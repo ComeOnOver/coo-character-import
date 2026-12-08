@@ -1,0 +1,47 @@
+# ComeOnOver Character Import
+
+A Foundry VTT module for **Pathfinder Second Edition** and **Starfinder Second Edition** (the `pf2e` and `sf2e`
+systems). It brings a character you built in the free ComeOnOver Character Viewer into any Foundry world, hosted
+anywhere.
+
+## How to use it
+
+1. Build your character in the ComeOnOver Character Viewer.
+2. In the Viewer, choose **Send to Foundry** to get a share code, or download the character's file.
+3. In Foundry, open your character's sheet and click **ComeOnOver** in its title bar.
+4. Paste the code (or pick the file) and import.
+
+After a level-up, the same code brings the new version across: the button then reads **Update from ComeOnOver**.
+An update replaces only what the last import made; anything you added to the sheet yourself stays.
+
+## What it does
+
+Everything comes from **your world's own compendiums**, created the way the sheet creates an item you drop on it, so
+the system grants class features and runs its rules as usual. Ancestry, heritage, background and class get the
+attribute boosts the character was built with; feats go in their slots (Free Archetype included); skills, lores,
+languages, spells, equipment and coins are set. Anything the compendiums don't have (homebrew, a name spelled
+differently) is listed at the end and never added as an empty item. Please open an issue for any name that should
+have matched.
+
+## Privacy
+
+A character file or share code holds the character only: its name and the choices made. No account, email or player
+name. The module talks only to the ComeOnOver server named in its settings, and only when you import by share code.
+
+## Development
+
+```bash
+npm test          # the pure parts (format, matching, boosts, slots) against ComeOnOver's golden build
+npm run check     # module.json sanity
+```
+
+The format is `coo-foundry-build`, written by ComeOnOver. A release is a `v*` tag: the workflow builds the zip and
+attaches it and `module.json` to the GitHub release, which the manifest URL always points at.
+
+## Licence
+
+MIT. This module contains no game rules text; it links your character's choices to content already in your world.
+This module uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy
+(paizo.com/licenses/communityuse). We are expressly prohibited from charging you to use or access this content. This
+module is not published, endorsed, or specifically approved by Paizo. For more information about Paizo Inc. and Paizo
+products, visit paizo.com.

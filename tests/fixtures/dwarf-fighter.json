@@ -1,0 +1,119 @@
+{
+  "format": "coo-foundry-build",
+  "version": 1,
+  "system": "pf2e",
+  "character": {
+    "id": "coo-char-dwarf-1",
+    "name": "Brunhild",
+    "level": 1,
+    "xp": 0
+  },
+  "ancestry": {
+    "boosts": [
+      "con",
+      "wis",
+      "str"
+    ],
+    "flaws": [
+      "cha"
+    ],
+    "alternateBoosts": false,
+    "size": null,
+    "name": "Dwarf",
+    "slug": "dwarf"
+  },
+  "heritage": {
+    "name": "Rock Dwarf",
+    "slug": "rock-dwarf"
+  },
+  "background": {
+    "boosts": [
+      "con",
+      "str"
+    ],
+    "name": "Farmhand",
+    "slug": "farmhand"
+  },
+  "class": {
+    "keyAttribute": "str",
+    "subclasses": [],
+    "name": "Fighter",
+    "slug": "fighter"
+  },
+  "attributes": {
+    "modifiers": {
+      "cha": -1,
+      "con": 3,
+      "dex": 1,
+      "int": 1,
+      "str": 4,
+      "wis": 1
+    },
+    "solved": true,
+    "level1Free": [
+      "str",
+      "dex",
+      "con",
+      "int"
+    ],
+    "levelBoosts": {},
+    "voluntaryFlaws": []
+  },
+  "skills": {
+    "athletics": 1,
+    "survival": 1
+  },
+  "lores": [],
+  "languages": [
+    "common"
+  ],
+  "feats": [
+    {
+      "name": "Dwarven Doughtiness",
+      "slug": "dwarven-doughtiness",
+      "level": 1,
+      "category": "ancestry",
+      "location": "ancestry-1"
+    },
+    {
+      "name": "Sudden Charge",
+      "slug": "sudden-charge",
+      "level": 1,
+      "category": "class",
+      "location": "class-1"
+    }
+  ],
+  "spells": [],
+  "equipment": [
+    {
+      "name": "Longsword",
+      "slug": "longsword",
+      "kind": "weapon",
+      "quantity": 1
+    },
+    {
+      "name": "Chain Mail",
+      "slug": "chain-mail",
+      "kind": "armor",
+      "quantity": 1
+    },
+    {
+      "name": "Rope",
+      "slug": "rope",
+      "kind": "equipment",
+      "quantity": 2
+    }
+  ],
+  "coins": {
+    "pp": 0,
+    "gp": 3,
+    "sp": 0,
+    "cp": 0
+  },
+  "variants": {
+    "freeArchetype": false,
+    "gradualBoosts": false,
+    "automaticBonusProgression": false,
+    "dualClass": false
+  }
+}

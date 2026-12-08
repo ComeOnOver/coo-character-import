@@ -1,0 +1,2 @@
+.coo-import-dialog textarea { width: 100%; font-family: monospace; }
+.coo-import-dialog .hint { font-size: var(--font-size-12, 12px); opacity: 0.8; }

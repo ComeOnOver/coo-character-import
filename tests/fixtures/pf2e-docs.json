@@ -1,0 +1,91 @@
+[
+  {
+    "_id": "BYj5ZvlXZdpaEgA6",
+    "name": "Dwarf",
+    "type": "ancestry",
+    "pack": "pf2e.ancestries",
+    "system": {
+      "boosts": {
+        "0": {
+          "value": [
+            "con"
+          ]
+        },
+        "1": {
+          "value": [
+            "wis"
+          ]
+        },
+        "2": {
+          "value": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ]
+        }
+      },
+      "flaws": {
+        "0": {
+          "value": [
+            "cha"
+          ]
+        }
+      },
+      "slug": null
+    }
+  },
+  {
+    "_id": "SOmJyAtPOokesZoe",
+    "name": "Farmhand",
+    "type": "background",
+    "pack": "pf2e.backgrounds",
+    "system": {
+      "boosts": {
+        "0": {
+          "value": [
+            "con",
+            "wis"
+          ]
+        },
+        "1": {
+          "value": [
+            "cha",
+            "con",
+            "dex",
+            "int",
+            "str",
+            "wis"
+          ]
+        }
+      },
+      "slug": null
+    }
+  },
+  {
+    "_id": "8zn3cD6GSmoo1LW4",
+    "name": "Fighter",
+    "type": "class",
+    "pack": "pf2e.classes",
+    "system": {
+      "keyAbility": {
+        "value": [
+          "dex",
+          "str"
+        ]
+      },
+      "slug": null
+    }
+  },
+  {
+    "_id": "VSyOvtgJ1ZNpIVgC",
+    "name": "Rock Dwarf",
+    "type": "heritage",
+    "pack": "pf2e.heritages",
+    "system": {
+      "slug": null
+    }
+  }
+]

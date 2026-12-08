@@ -1,0 +1,24 @@
+{
+  "id": "coo-character-import",
+  "title": "ComeOnOver Character Import",
+  "description": "Bring a character built in the ComeOnOver PF2e/SF2e Character Viewer into your Foundry world: paste its share code or pick its file, and it is built from your world's own compendiums.",
+  "version": "0.1.0",
+  "authors": [{ "name": "ComeOnOver", "url": "https://comeonover.netlify.app" }],
+  "license": "LICENSE",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "url": "https://github.com/ComeOnOver/coo-character-import",
+  "bugs": "https://github.com/ComeOnOver/coo-character-import/issues",
+  "manifest": "https://github.com/ComeOnOver/coo-character-import/releases/latest/download/module.json",
+  "download": "https://github.com/ComeOnOver/coo-character-import/releases/download/v0.1.0/coo-character-import.zip",
+  "compatibility": { "minimum": "13", "verified": "14" },
+  "relationships": {
+    "systems": [
+      { "id": "pf2e", "type": "system", "compatibility": { "minimum": "7.0.0" } },
+      { "id": "sf2e", "type": "system", "compatibility": { "minimum": "1.0.0" } }
+    ]
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/coo-character-import.css"],
+  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }]
+}
