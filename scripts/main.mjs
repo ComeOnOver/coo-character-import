@@ -17,6 +17,19 @@ Hooks.once("init", () => {
   });
 });
 
+/**
+ * The module's API, for other modules (Tongs Browser's Coo tab): importInto(actor) opens the import dialog for that
+ * actor, as the sheet button does; importBuild(actor, build) imports a build object without asking; readBuild checks one.
+ */
+Hooks.once("ready", () => {
+  game.modules.get(MODULE_ID).api = {
+    importInto: (actor) => (canImport(actor) ? openImport(actor) : ui.notifications.warn(t("Error.NotOwner"))),
+    importBuild: (actor, build) => importBuild(actor, readBuild(build).build ?? build),
+    readBuild,
+    canImport,
+  };
+});
+
 /** Only an owner of a player character may import into it. */
 const canImport = (actor) => actor?.type === "character" && actor.isOwner;
 const imported = (actor) => Boolean(actor.getFlag(MODULE_ID, "characterId"));
