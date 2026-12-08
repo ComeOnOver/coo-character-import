@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm test
-      - run: npm run check
-      - name: Every script parses
-        run: for f in scripts/*.mjs tools/*.mjs; do node --check "$f"; done
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      # Bun runs TypeScript without checking it; tsc --noEmit is the strict type check.
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
+      - run: bun run check

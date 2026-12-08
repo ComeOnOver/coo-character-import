@@ -1,5 +1,6 @@
-# A v* tag releases: checks, zips the module, and attaches the zip and module.json to the GitHub release.
-# The manifest URL (releases/latest/download/module.json) then points every Foundry at the new version.
+# A v* tag releases: type-checks, tests, builds dist/main.js with Bun, zips the module, and attaches the zip and
+# module.json to the GitHub release. The manifest URL (releases/latest/download/module.json) then points every
+# Foundry at the new version.
 name: Release
 on:
   push:
@@ -11,15 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm test
-      - run: npm run check
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
+      - run: bun run check
         env:
           RELEASE_TAG: ${{ github.ref_name }}
       - name: Zip
-        run: zip -r coo-character-import.zip module.json scripts lang styles LICENSE README.md CHANGELOG.md
+        run: zip -r coo-character-import.zip module.json dist lang styles LICENSE README.md CHANGELOG.md
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
