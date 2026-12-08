@@ -10,7 +10,7 @@ name: Auto-merge
 # Which pull requests merge, the lowest number first and one per run:
 #   - open, into the default branch, not a draft (and no "WIP:" title), no conflicts;
 #   - no `do-not-merge` and no `needs-ruling` label (those are the human-only escape hatches);
-#   - opened after SINCE, or labelled `merge-queue` (older PRs keep their state: some were held);
+#   - opened after SINCE (when this rule went live), or labelled `merge-queue` (older PRs keep their state);
 #   - every check run and status on the head finished green (success, skipped or neutral), and
 #     there is at least one (a PR from github-actions[bot] may have none: the bot token's PRs
 #     start no workflows).
@@ -26,11 +26,13 @@ name: Auto-merge
 on:
   schedule:
     - cron: '*/10 * * * *'
+  # When a check workflow finishes (a PR's CI) and, in Tongs, when Release finishes (it may have just opened the
+  # Version Packages PR, which gets no CI of its own while it is opened with the bot token).
   workflow_run:
     workflows: [Test]
     types: [completed]
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, labeled, unlabeled, synchronize]
+  # 2026-12-08: no pull_request_target. Every such run ended in startup_failure here (no jobs, no log), so it
+  # added nothing; a label or ready-for-review change is picked up by the next scheduled or CI-triggered run.
   workflow_dispatch:
 
 concurrency:
@@ -50,14 +52,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # No checkout: this job never runs the PR's code, which is what makes pull_request_target safe.
+      # No checkout: this job never runs the PR's code.
       - name: Merge the first ready pull request
         env:
           GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN || secrets.RELEASE_TOKEN || github.token }}
           TOKEN_KIND: ${{ (secrets.AUTO_MERGE_TOKEN || secrets.RELEASE_TOKEN) && 'personal' || 'bot' }}
           REPO: ${{ github.repository }}
           MERGE_METHOD: merge
-          SINCE: '2026-12-08T09:00:00Z'
+          SINCE: '2026-12-08T07:35:00Z' # when this rule went live; older open PRs keep their state
           AFTER_MERGE_DISPATCH: ''
         run: |
           set -euo pipefail
