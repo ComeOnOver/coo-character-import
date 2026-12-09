@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Releases come from `module.json`: merging a new version releases it, no tag push needed.
+
 ## 0.1.0 (8 December 2026)
 
 - First version: an "Import from ComeOnOver" button on pf2e and sf2e character sheets. Paste a share code, a link or a

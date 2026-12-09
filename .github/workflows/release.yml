@@ -1,28 +1,56 @@
-# A v* tag releases: type-checks, tests, builds dist/main.js with Bun, zips the module, and attaches the zip and
-# module.json to the GitHub release. The manifest URL (releases/latest/download/module.json) then points every
-# Foundry at the new version.
+# Releases whatever version module.json names, once: type-checks, tests, builds dist/main.js with Bun, zips the module,
+# and creates the GitHub release v<version> (and its tag) with the zip and module.json attached. The manifest URL
+# (releases/latest/download/module.json) then points every Foundry at the new version.
+#
+# To release: bump `version` and the `download` URL's tag in module.json and the CHANGELOG heading, and merge.
+# Why not a pushed tag alone (8 Dec 2026): tags can't be pushed from the cloud sessions that do most of the work, and a
+# merge made by the auto-merge bot's token fires no push workflow, so auto-merge dispatches this after each merge.
+# Every run whose version already has a release does nothing, so running it often is safe.
 name: Release
 on:
   push:
+    branches: [main]
+    paths: [module.json]
     tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun test
-      - run: bun run build
-      - run: bun run check
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
-      - name: Zip
-        run: zip -r coo-character-import.zip module.json dist lang styles LICENSE README.md CHANGELOG.md
-      - name: Release
+      - name: Version
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" coo-character-import.zip module.json --title "${{ github.ref_name }}" --notes-file CHANGELOG.md
+        run: |
+          tag="v$(jq -r .version module.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "$tag is already released: nothing to do"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"; echo "releasing $tag"
+          fi
+      - if: steps.version.outputs.new == 'true'
+        uses: oven-sh/setup-bun@v2
+      - if: steps.version.outputs.new == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.version.outputs.new == 'true'
+        run: bun run typecheck && bun test && bun run build
+      - if: steps.version.outputs.new == 'true'
+        run: bun run check
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+      - if: steps.version.outputs.new == 'true'
+        name: Zip
+        run: zip -r coo-character-import.zip module.json dist lang styles LICENSE README.md CHANGELOG.md
+      - if: steps.version.outputs.new == 'true'
+        name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" coo-character-import.zip module.json --target "$GITHUB_SHA" --title "$TAG" --notes-file CHANGELOG.md
